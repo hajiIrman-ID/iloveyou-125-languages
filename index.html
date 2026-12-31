@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>I Love You Portrait - 125 Languages</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --glass: rgba(16, 16, 20, 0.78);
+      --border: rgba(255, 255, 255, 0.16);
+      --text: #f4f4f6;
+      --muted: rgba(255, 255, 255, 0.58);
+      --accent: #ff6b9e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    #stage {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* HUD Atas dengan gradasi gelap agar selalu jelas saat zoom warna */
+    .hud-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 12px 14px 22px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.36) 65%, rgba(0, 0, 0, 0) 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-meta {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.72);
+      line-height: 1.5;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+    }
+
+    .hud-meta strong {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--text);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pill-btn.active {
+      border-color: rgba(255, 107, 158, 0.65);
+      background: rgba(255, 107, 158, 0.22);
+    }
+
+    /* Badge Bahasa Mengambang */
+    #langBadge {
+      position: fixed;
+      top: 0;
+      left: 0;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(18, 14, 22, 0.86);
+      border: 1px solid rgba(255, 170, 205, 0.5);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6), 0 0 18px rgba(255, 107, 158, 0.28);
+      color: #fff;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(-999px, -999px, 0);
+      transition: opacity 0.2s ease;
+      z-index: 12;
+      max-width: calc(100vw - 24px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #langBadge .b-lang {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      font-size: 9.5px;
+      color: #ffc2d8;
+      text-transform: uppercase;
+      margin-right: 6px;
+    }
+
+    #langBadge .b-text {
+      font-weight: 600;
+      color: #fff;
+    }
+
+    /* Timeline Bawah */
+    .hud-bottom {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 26px 14px 14px;
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.84) 0%, rgba(0, 0, 0, 0.42) 65%, rgba(0, 0, 0, 0) 100%);
+      z-index: 10;
+      pointer-events: auto;
+    }
+
+    .caption-line {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.92);
+      letter-spacing: 0.02em;
+      margin-bottom: 10px;
+      min-height: 16px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    }
+
+    .timeline-track {
+      position: relative;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 7px;
+    }
+
+    .timeline-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ffd280, #ff6b9e, #c084fc, #67e8f9, #ffd280);
+    }
+
+    .stages {
+      display: flex;
+      justify-content: space-between;
+      gap: 2px;
+    }
+
+    .stage-btn {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.46);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      padding: 4px 2px;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .stage-btn.active {
+      color: #fff;
+      text-shadow: 0 0 8px rgba(255, 160, 195, 0.85);
+    }
+
+    /* Drawer Pengaturan */
+    #panel {
+      position: fixed;
+      top: 52px;
+      right: 14px;
+      width: min(315px, calc(100vw - 28px));
+      max-height: calc(100vh - 130px);
+      overflow-y: auto;
+      background: rgba(14, 14, 18, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.78);
+      z-index: 20;
+      display: none;
+    }
+
+    #panel.open {
+      display: block;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #fff;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .group {
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .group:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .group label span.val {
+      color: #fff;
+      font-family: ui-monospace, monospace;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      flex: 1 1 auto;
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .ctrl-btn.primary {
+      background: linear-gradient(135deg, #ff5d96, #a855f7);
+      border-color: transparent;
+    }
+
+    .ctrl-btn.full {
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 9px;
+      color: #fff;
+      padding: 7px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .hint {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.48);
+      line-height: 1.45;
+      margin-top: 5px;
+    }
+
+    #statusMsg {
+      font-size: 10.5px;
+      color: #ffd280;
+      margin-top: 6px;
+      min-height: 14px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <!-- HUD Atas -->
+  <div class="hud-top">
+    <div class="hud-meta">
+      <div><strong>LOVE_LETTER</strong> &middot; <span id="phaseLabel">WORD</span></div>
+      <div>words <strong id="wordCount">0</strong> &middot; langs <strong id="langCount">125</strong> &middot; zoom <strong id="zoomLabel">18.0x</strong></div>
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn" id="musicBtn" type="button">♪ Musik</button>
+      <button class="pill-btn" id="menuBtn" type="button">⚙ Atur</button>
+    </div>
+  </div>
+
+  <!-- Tooltip Bahasa saat Spotlight -->
+  <div id="langBadge">
+    <span class="b-lang" id="badgeLang">ENGLISH</span>
+    <span class="b-text" id="badgeText">I love you</span>
+  </div>
+
+  <!-- Panel Pengaturan -->
+  <aside id="panel">
+    <div class="panel-title">
+      <span>Pengaturan Custom</span>
+      <button class="pill-btn" id="closePanel" type="button" style="padding:3px 8px;">✕</button>
+    </div>
+
+    <div class="group">
+      <label>Foto Wajah Custom <span class="val" id="rotVal">0°</span></label>
+      <div class="btn-row">
+        <label class="ctrl-btn primary" for="photoInput">📁 Pilih Foto</label>
+        <button class="ctrl-btn" id="rotatePhotoBtn" type="button">↻ Putar 90°</button>
+        <button class="ctrl-btn" id="resetPhotoBtn" type="button">Default</button>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" />
+      <div class="hint">Atau taruh file foto bernama <b>foto.jpg</b> satu folder dengan <b>index.html</b> ini. Jika miring, tekan <b>↻ Putar 90°</b>.</div>
+    </div>
+
+    <div class="group">
+      <label>Musik Lokal (MP3 / M4A / WAV)</label>
+      <div class="btn-row">
+        <label class="ctrl-btn primary" for="audioInput">🎵 Pilih Lagu Lokal</label>
+        <button class="ctrl-btn" id="toggleAudioBtn" type="button">Play</button>
+      </div>
+      <input type="file" id="audioInput" accept="audio/*" />
+      <label style="margin-top:8px;">Volume Musik <span class="val" id="volVal">75%</span></label>
+      <input type="range" id="volRange" min="0" max="100" value="75" />
+      <div class="hint">Atau taruh file <b>musik.mp3</b> satu folder dengan <b>index.html</b> ini.</div>
+    </div>
+
+    <div class="group">
+      <label>Zoom Detail Geser <span class="val" id="panZoomVal">3.5x</span></label>
+      <input type="range" id="panZoomRange" min="15" max="35" value="25" />
+      <label>Kekuatan Riak Kata <span class="val" id="rippleVal">75%</span></label>
+      <input type="range" id="rippleRange" min="0" max="160" value="76"/>
+    </div>
+
+    <div class="group">
+      <label>Kontras Wajah <span class="val" id="contrastVal">135%</span></label>
+      <input type="range" id="contrastRange" min="70" max="240" value="135" />
+      <label>Kecerahan Wajah <span class="val" id="brightVal">108%</span></label>
+      <input type="range" id="brightRange" min="50" max="170" value="108" />
+    </div>
+
+    <div class="group">
+      <label>Kata Utama di Tengah</label>
+      <div class="btn-row">
+        <input type="text" id="heroInput" value="I love you" maxlength="28" />
+      </div>
+      <button class="ctrl-btn full" id="applyHeroBtn" type="button">Terapkan Kata Tengah</button>
+    </div>
+
+    <div class="group">
+      <div class="btn-row">
+        <button class="ctrl-btn" id="playPauseBtn" type="button">⏸ Jeda</button>
+        <button class="ctrl-btn" id="restartBtn" type="button">↺ Ulangi</button>
+      </div>
+      <div class="btn-row" style="margin-top:6px;">
+        <button class="ctrl-btn" id="colorModeBtn" type="button">Mode: Hitam Putih</button>
+      </div>
+      <div id="statusMsg"></div>
+    </div>
+  </aside>
+
+  <!-- HUD Bawah + Timeline -->
+  <div class="hud-bottom">
+    <div class="caption-line" id="captionLine">zoom out dari "I love you"...</div>
+    <div class="timeline-track">
+      <div class="timeline-fill" id="timelineFill"></div>
+    </div>
+    <div class="stages">
+      <button class="stage-btn" data-t="0">WORD</button>
+      <button class="stage-btn" data-t="1.2">OUT</button>
+      <button class="stage-btn" data-t="5.2">FACE</button>
+      <button class="stage-btn" data-t="6.8">KIRI</button>
+      <button class="stage-btn" data-t="10.8">KANAN</button>
+      <button class="stage-btn" data-t="15.2">DETAIL</button>
+      <button class="stage-btn" data-t="20.6">LOOP</button>
+    </div>
+  </div>
+
+  <!-- Audio Lokal -->
+  <audio id="bgMusic" loop preload="auto"></audio>
+
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI MUDAH
+    // =========================================================================
+    const CUSTOM_PHOTO   = "foto.jpg";     // Taruh foto satu folder dengan index.html
+    const LOCAL_MUSIC    = "musik.mp3";    // Taruh lagu satu folder dengan index.html
+    let   HERO_TEXT      = "I love you";   // Kata yang di-zoom awal di tengah
+    let   PHOTO_ROTATION = 0;              // Ubah ke 90, 180, atau 270 jika foto default miring
+
+    // Titik warna & glow saat spotlight menyapu wajah
+    const TOUR_ACCENTS = [
+      { name: "KIRI",   glow: "rgba(255, 80, 148, 0.45)",  rgb: [255, 107, 158] },
+      { name: "KANAN",  glow: "rgba(251, 191, 36, 0.44)",  rgb: [251, 191, 36]  },
+      { name: "DETAIL", glow: "rgba(192, 132, 252, 0.46)", rgb: [192, 132, 252] },
+      { name: "CYAN",   glow: "rgba(103, 232, 249, 0.42)", rgb: [103, 232, 249] }
+    ];
+
+    // =========================================================================
+    // 2. DAFTAR 125 BAHASA "I LOVE YOU"
+    // =========================================================================
+    const LANGUAGES = [
+      { lang: "English", text: "I love you" },
+      { lang: "Indonesian", text: "Aku cinta kamu" },
+      { lang: "Malay", text: "Saya cintakan awak" },
+      { lang: "Javanese", text: "Aku tresna sliramu" },
+      { lang: "Sundanese", text: "Abdi bogoh ka anjeun" },
+      { lang: "Balinese", text: "Tiang tresna teken adi" },
+      { lang: "Minangkabau", text: "Ambo cinto jo angkau" },
+      { lang: "Batak Toba", text: "Holong do rohangku tu ho" },
+      { lang: "Madurese", text: "Sengko' tresna ka ba'na" },
+      { lang: "Banjar", text: "Ulun sayang lawan pian" },
+      { lang: "Acehnese", text: "Lôn sayang gata" },
+      { lang: "Tagalog", text: "Mahal kita" },
+      { lang: "Cebuano", text: "Gihigugma tika" },
+      { lang: "Tetum", text: "Ha'u hadomi ó" },
+      { lang: "Hawaiian", text: "Aloha au iā ʻoe" },
+      { lang: "Maori", text: "Kei te aroha au ki a koe" },
+      { lang: "Samoan", text: "Ou te alofa ia te oe" },
+      { lang: "Tahitian", text: "Ua here vau ia oe" },
+      { lang: "Fijian", text: "Au domoni iko" },
+      { lang: "Tongan", text: "ʻOku ou ʻofa atu" },
+      { lang: "Malagasy", text: "Tiako ianao" },
+      { lang: "Spanish", text: "Te amo" },
+      { lang: "French", text: "Je t'aime" },
+      { lang: "German", text: "Ich liebe dich" },
+      { lang: "Italian", text: "Ti amo" },
+      { lang: "Portuguese", text: "Eu te amo" },
+      { lang: "Dutch", text: "Ik hou van jou" },
+      { lang: "Russian", text: "Я тебя люблю" },
+      { lang: "Ukrainian", text: "Я тебе кохаю" },
+      { lang: "Belarusian", text: "Я цябе кахаю" },
+      { lang: "Polish", text: "Kocham cię" },
+      { lang: "Czech", text: "Miluji tě" },
+      { lang: "Slovak", text: "Ľúbim ťa" },
+      { lang: "Slovenian", text: "Ljubim te" },
+      { lang: "Croatian", text: "Volim te" },
+      { lang: "Serbian", text: "Волим те" },
+      { lang: "Bosnian", text: "Volim te" },
+      { lang: "Bulgarian", text: "Обичам те" },
+      { lang: "Macedonian", text: "Те сакам" },
+      { lang: "Romanian", text: "Te iubesc" },
+      { lang: "Hungarian", text: "Szeretlek" },
+      { lang: "Greek", text: "Σ' αγαπώ" },
+      { lang: "Swedish", text: "Jag älskar dig" },
+      { lang: "Norwegian", text: "Jeg elsker deg" },
+      { lang: "Danish", text: "Jeg elsker dig" },
+      { lang: "Finnish", text: "Rakastan sinua" },
+      { lang: "Icelandic", text: "Ég elska þig" },
+      { lang: "Estonian", text: "Ma armastan sind" },
+      { lang: "Latvian", text: "Es tevi mīlu" },
+      { lang: "Lithuanian", text: "Aš tave myliu" },
+      { lang: "Irish", text: "Is breá liom thú" },
+      { lang: "Scottish Gaelic", text: "Tha gaol agam ort" },
+      { lang: "Welsh", text: "Rwy'n dy garu di" },
+      { lang: "Catalan", text: "T'estimo" },
+      { lang: "Basque", text: "Maite zaitut" },
+      { lang: "Galician", text: "Ámote" },
+      { lang: "Albanian", text: "Të dua" },
+      { lang: "Maltese", text: "Inħobbok" },
+      { lang: "Luxembourgish", text: "Ech hunn dech gär" },
+      { lang: "Latin", text: "Te amo" },
+      { lang: "Esperanto", text: "Mi amas vin" },
+      { lang: "Corsican", text: "Ti tengu caru" },
+      { lang: "Frisian", text: "Ik hâld fan dy" },
+      { lang: "Faroese", text: "Eg elski teg" },
+      { lang: "Breton", text: "Da garout a ran" },
+      { lang: "Occitan", text: "T'aimi" },
+      { lang: "Turkish", text: "Seni seviyorum" },
+      { lang: "Azerbaijani", text: "Səni sevirəm" },
+      { lang: "Kazakh", text: "Мен сені жақсы көремін" },
+      { lang: "Uzbek", text: "Men seni sevaman" },
+      { lang: "Kyrgyz", text: "Мен сени сүйөм" },
+      { lang: "Tajik", text: "Ман туро дӯст медорам" },
+      { lang: "Turkmen", text: "Men seni söýýärin" },
+      { lang: "Armenian", text: "Ես քեզ սիրում եմ" },
+      { lang: "Georgian", text: "მიყვარხარ" },
+      { lang: "Persian", text: "دوستت دارم" },
+      { lang: "Kurdish", text: "Ez ji te hez dikim" },
+      { lang: "Arabic", text: "أحبك" },
+      { lang: "Hebrew", text: "אני אוהב אותך" },
+      { lang: "Yiddish", text: "איך האב דיך ליב" },
+      { lang: "Pashto", text: "زه تا سره مینه لرم" },
+      { lang: "Urdu", text: "میں تم سے محبت کرتا ہوں" },
+      { lang: "Hindi", text: "मैं तुमसे प्यार करता हूँ" },
+      { lang: "Bengali", text: "আমি তোমাকে ভালোবাসি" },
+      { lang: "Tamil", text: "நான் உன்னை காதலிக்கிறேன்" },
+      { lang: "Telugu", text: "నేను నిన్ను ప్రేమిస్తున్నాను" },
+      { lang: "Marathi", text: "मी तुझ्यावर प्रेम करतो" },
+      { lang: "Gujarati", text: "હું તને પ્રેમ કરું છું" },
+      { lang: "Kannada", text: "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ" },
+      { lang: "Malayalam", text: "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു" },
+      { lang: "Punjabi", text: "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ" },
+      { lang: "Odia", text: "ମୁଁ ତୁମକୁ ଭଲପାଏ" },
+      { lang: "Assamese", text: "মই তোমাক ভাল পাওঁ" },
+      { lang: "Nepali", text: "म तिमीलाई माया गर्छु" },
+      { lang: "Sinhala", text: "මම ඔයාට ආදරෙයි" },
+      { lang: "Japanese", text: "愛してる" },
+      { lang: "Korean", text: "사랑해" },
+      { lang: "Mandarin", text: "我爱你" },
+      { lang: "Cantonese", text: "我愛你" },
+      { lang: "Hokkien", text: "Góa ài lí" },
+      { lang: "Vietnamese", text: "Anh yêu em" },
+      { lang: "Thai", text: "ฉันรักคุณ" },
+      { lang: "Lao", text: "ຂ້ອຍຮັກເຈົ້າ" },
+      { lang: "Khmer", text: "ខ្ញុំស្រឡាញ់អ្នក" },
+      { lang: "Burmese", text: "မင်းကိုချစ်တယ်" },
+      { lang: "Mongolian", text: "Би чамд хайртай" },
+      { lang: "Quechua", text: "Kuyayki" },
+      { lang: "Guarani", text: "Rohayhu" },
+      { lang: "Haitian Creole", text: "Mwen renmen ou" },
+      { lang: "Swahili", text: "Nakupenda" },
+      { lang: "Yoruba", text: "Mo nifẹ rẹ" },
+      { lang: "Igbo", text: "A hụrụ m gị n'anya" },
+      { lang: "Hausa", text: "Ina son ka" },
+      { lang: "Zulu", text: "Ngiyakuthanda" },
+      { lang: "Xhosa", text: "Ndiyakuthanda" },
+      { lang: "Afrikaans", text: "Ek het jou lief" },
+      { lang: "Amharic", text: "እወድሃለሁ" },
+      { lang: "Somali", text: "Waan ku jeclahay" },
+      { lang: "Shona", text: "Ndinokuda" },
+      { lang: "Chichewa", text: "Ndimakukonda" },
+      { lang: "Kinyarwanda", text: "Ndagukunda" },
+      { lang: "Luganda", text: "Nkwagala" },
+      { lang: "Wolof", text: "Dama la nob" },
+      { lang: "Sesotho", text: "Kea u rata" },
+      { lang: "Setswana", text: "Ke a go rata" }
+    ];
+
+    const PALETTE = [
+      "#ff6b9e", "#f78fb3", "#e879f9", "#c084fc", "#fb7185",
+      "#fbbf24", "#fcd34d", "#fb923c", "#fde68a", "#fda4af",
+      "#a78bfa", "#f43f5e", "#f9a8d4", "#fef3c7", "#67e8f9"
+    ];
+
+    // =========================================================================
+    // 3. SETUP CANVAS & OFFSCREEN LAYERS
+    // =========================================================================
+    const WORLD_W = 1600;
+    const WORLD_H = 1600;
+    const FONT_SIZE = 8;
+    const LINE_H = 8.4;
+    const WORD_GAP = 3.5;
+    const FONT_STR = `600 ${FONT_SIZE}px "Inter", "Noto Sans", system-ui, -apple-system, sans-serif`;
+    const LOOP_DUR = 27.0;
+
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d", { alpha: false });
+
+    const textMaskCanvas   = makeCanvas(WORLD_W, WORLD_H);
+    const colorTextCanvas  = makeCanvas(WORLD_W, WORLD_H);
+    const photoGrayCanvas  = makeCanvas(WORLD_W, WORLD_H);
+    const photoLiftedCanvas = makeCanvas(WORLD_W, WORLD_H);
+    const litTextCanvas    = makeCanvas(WORLD_W, WORLD_H);
+    const bwMosaicCanvas   = makeCanvas(WORLD_W, WORLD_H);
+    const colorMosaicCanvas = makeCanvas(WORLD_W, WORLD_H);
+    const spotCanvas       = makeCanvas(360, 360);
+    const sampleCanvas     = makeCanvas(160, 160);
+
+    function makeCanvas(w, h) {
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      return c;
+    }
+
+    // Referensi UI
+    const elPhase = document.getElementById("phaseLabel");
+    const elWordCount = document.getElementById("wordCount");
+    const elLangCount = document.getElementById("langCount");
+    const elZoom = document.getElementById("zoomLabel");
+    const elCaption = document.getElementById("captionLine");
+    const elFill = document.getElementById("timelineFill");
+    const stageBtns = Array.from(document.querySelectorAll(".stage-btn"));
+    const langBadge = document.getElementById("langBadge");
+    const badgeLang = document.getElementById("badgeLang");
+    const badgeText = document.getElementById("badgeText");
+    const musicBtn = document.getElementById("musicBtn");
+    const menuBtn = document.getElementById("menuBtn");
+    const closePanel = document.getElementById("closePanel");
+    const panel = document.getElementById("panel");
+    const photoInput = document.getElementById("photoInput");
+    const rotatePhotoBtn = document.getElementById("rotatePhotoBtn");
+    const resetPhotoBtn = document.getElementById("resetPhotoBtn");
+    const rotVal = document.getElementById("rotVal");
+    const audioInput = document.getElementById("audioInput");
+    const toggleAudioBtn = document.getElementById("toggleAudioBtn");
+    const volRange = document.getElementById("volRange");
+    const volVal = document.getElementById("volVal");
+    const panZoomRange = document.getElementById("panZoomRange");
+    const panZoomVal = document.getElementById("panZoomVal");
+    const rippleRange = document.getElementById("rippleRange");
+    const rippleVal = document.getElementById("rippleVal");
+    const contrastRange = document.getElementById("contrastRange");
+    const contrastVal = document.getElementById("contrastVal");
+    const brightRange = document.getElementById("brightRange");
+    const brightVal = document.getElementById("brightVal");
+    const heroInput = document.getElementById("heroInput");
+    const applyHeroBtn = document.getElementById("applyHeroBtn");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const colorModeBtn = document.getElementById("colorModeBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const bgMusic = document.getElementById("bgMusic");
+
+    elLangCount.textContent = String(LANGUAGES.length);
+    rotVal.textContent = PHOTO_ROTATION + "°";
+
+    // State Aplikasi
+    let viewW = 360, viewH = 640, dpr = 1;
+    let fitZoom = 0.25, maxZoom = 18;
+    let rowWords = [];
+    let totalWords = 0;
+    let heroWordWidth = 40;
+    let sourceImage = null;
+    let hasLumData = false;
+    let contrast = 135;
+    let brightness = 108;
+    let panDetailZoom = 2.5;   // seberapa dekat zoom saat pan kiri-kanan
+    let rippleStrength = 1.0;  // kekuatan riak kata
+    let fullColorMode = false;
+    let paused = false;
+    let elapsed = 0;
+    let lastTs = performance.now();
+    let frameCounter = 0;
+    let currentAudioObjUrl = null;
+    let audioReady = false;
+    let musicStartedOnce = false;
+
+    // Interaksi Kursor & Riak Air
+    let manualSpotActiveUntil = 0;
+    let manualSpot = { x: WORLD_W / 2, y: WORLD_H / 2 };
+    let isPointerDown = false;
+    let spotSmooth = { x: WORLD_W * 0.41, y: WORLD_H * 0.41 };
+    let lastDragRippleAt = 0;
+    let lastAutoRippleAt = 0;
+    const ripples = []; // { x, y, birth, maxR, speed, strength, rgb }
+
+    const floaters = Array.from({ length: 34 }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      vx: (Math.random() - 0.5) * 0.008,
+      vy: (Math.random() - 0.5) * 0.006,
+      alpha: 0.14 + Math.random() * 0.22,
+      size: 7 + Math.random() * 3,
+      text: LANGUAGES[i % LANGUAGES.length].text
+    }));
+
+    function setStatus(msg) {
+      statusMsg.textContent = msg;
+      clearTimeout(setStatus._t);
+      setStatus._t = setTimeout(() => { statusMsg.textContent = ""; }, 3500);
+    }
+
+    function spawnRipple(x, y, now, opts = {}) {
+      if (rippleStrength <= 0.02) return;
+      if (ripples.length > 7) ripples.shift();
+      const rgb = opts.rgb || [255, 118, 168];
+      ripples.push({
+        x,
+        y,
+        birth: now,
+        maxR: opts.maxR || 225,
+        speed: opts.speed || 175,
+        strength: (opts.strength || 0.9) * rippleStrength,
+        rgb
+      });
+    }
+
+    // =========================================================================
+    // 4. WAJAH DEFAULT
+    // =========================================================================
+    function drawDefaultPortrait(targetCtx, w, h) {
+      targetCtx.save();
+      targetCtx.fillStyle = "#040404";
+      targetCtx.fillRect(0, 0, w, h);
+
+      const bgGlow = targetCtx.createRadialGradient(w * 0.5, h * 0.42, w * 0.05, w * 0.5, h * 0.45, w * 0.55);
+      bgGlow.addColorStop(0, "#242424");
+      bgGlow.addColorStop(1, "#000000");
+      targetCtx.fillStyle = bgGlow;
+      targetCtx.fillRect(0, 0, w, h);
+
+      const shoulderGrad = targetCtx.createLinearGradient(w * 0.1, h * 0.72, w * 0.85, h * 1.0);
+      shoulderGrad.addColorStop(0, "#c8c8c8");
+      shoulderGrad.addColorStop(0.45, "#787878");
+      shoulderGrad.addColorStop(1, "#181818");
+      targetCtx.fillStyle = shoulderGrad;
+      targetCtx.beginPath();
+      targetCtx.moveTo(w * 0.02, h);
+      targetCtx.quadraticCurveTo(w * 0.14, h * 0.74, w * 0.42, h * 0.71);
+      targetCtx.lineTo(w * 0.58, h * 0.71);
+      targetCtx.quadraticCurveTo(w * 0.84, h * 0.74, w * 0.96, h);
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      targetCtx.strokeStyle = "rgba(210, 210, 210, 0.55)";
+      targetCtx.lineWidth = w * 0.065;
+      targetCtx.beginPath();
+      targetCtx.ellipse(w * 0.5, h * 0.47, w * 0.34, h * 0.43, 0, Math.PI * 0.96, Math.PI * 2.08);
+      targetCtx.stroke();
+
+      targetCtx.fillStyle = "#101010";
+      targetCtx.beginPath();
+      targetCtx.ellipse(w * 0.5, h * 0.45, w * 0.32, h * 0.4, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      const neckGrad = targetCtx.createLinearGradient(w * 0.4, h * 0.65, w * 0.62, h * 0.78);
+      neckGrad.addColorStop(0, "#999");
+      neckGrad.addColorStop(0.55, "#555");
+      neckGrad.addColorStop(1, "#1a1a1a");
+      targetCtx.fillStyle = neckGrad;
+      targetCtx.fillRect(w * 0.40, h * 0.64, w * 0.20, h * 0.16);
+
+      const faceGrad = targetCtx.createRadialGradient(w * 0.40, h * 0.46, w * 0.02, w * 0.48, h * 0.48, w * 0.31);
+      faceGrad.addColorStop(0, "#f5f5f5");
+      faceGrad.addColorStop(0.45, "#bfbfbf");
+      faceGrad.addColorStop(0.75, "#5a5a5a");
+      faceGrad.addColorStop(1, "#121212");
+      targetCtx.fillStyle = faceGrad;
+      targetCtx.beginPath();
+      targetCtx.ellipse(w * 0.50, h * 0.45, w * 0.22, h * 0.275, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      const cheekShadow = targetCtx.createRadialGradient(w * 0.62, h * 0.49, 5, w * 0.63, h * 0.52, w * 0.18);
+      cheekShadow.addColorStop(0, "rgba(0,0,0,0.68)");
+      cheekShadow.addColorStop(1, "rgba(0,0,0,0)");
+      targetCtx.fillStyle = cheekShadow;
+      targetCtx.fillRect(w * 0.38, h * 0.25, w * 0.38, h * 0.52);
+
+      const hiLeft = targetCtx.createRadialGradient(w * 0.39, h * 0.50, 4, w * 0.39, h * 0.50, w * 0.11);
+      hiLeft.addColorStop(0, "rgba(255,255,255,0.62)");
+      hiLeft.addColorStop(1, "rgba(255,255,255,0)");
+      targetCtx.fillStyle = hiLeft;
+      targetCtx.fillRect(w * 0.22, h * 0.32, w * 0.35, h * 0.35);
+
+      targetCtx.strokeStyle = "rgba(18,18,18,0.88)";
+      targetCtx.lineCap = "round";
+      targetCtx.lineWidth = w * 0.017;
+      targetCtx.beginPath();
+      targetCtx.moveTo(w * 0.34, h * 0.375);
+      targetCtx.quadraticCurveTo(w * 0.40, h * 0.345, w * 0.455, h * 0.375);
+      targetCtx.stroke();
+      targetCtx.beginPath();
+      targetCtx.moveTo(w * 0.535, h * 0.372);
+      targetCtx.quadraticCurveTo(w * 0.59, h * 0.345, w * 0.64, h * 0.375);
+      targetCtx.stroke();
+
+      function drawEye(cx, cy, rx, ry) {
+        const socket = targetCtx.createRadialGradient(cx, cy, rx * 0.2, cx, cy, rx * 1.9);
+        socket.addColorStop(0, "rgba(10,10,10,0.88)");
+        socket.addColorStop(1, "rgba(10,10,10,0)");
+        targetCtx.fillStyle = socket;
+        targetCtx.beginPath();
+        targetCtx.ellipse(cx, cy, rx * 1.9, ry * 2.2, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.fillStyle = "#e8e8e8";
+        targetCtx.beginPath();
+        targetCtx.ellipse(cx, cy, rx, ry * 0.8, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.fillStyle = "#101010";
+        targetCtx.beginPath();
+        targetCtx.arc(cx, cy, ry * 0.65, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.beginPath();
+        targetCtx.arc(cx - ry * 0.22, cy - ry * 0.2, ry * 0.19, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+      drawEye(w * 0.405, h * 0.415, w * 0.042, h * 0.022);
+      drawEye(w * 0.575, h * 0.415, w * 0.040, h * 0.022);
+
+      const noseLine = targetCtx.createLinearGradient(w * 0.46, h * 0.41, w * 0.52, h * 0.53);
+      noseLine.addColorStop(0, "rgba(255,255,255,0.65)");
+      noseLine.addColorStop(1, "rgba(255,255,255,0.82)");
+      targetCtx.strokeStyle = noseLine;
+      targetCtx.lineWidth = w * 0.024;
+      targetCtx.beginPath();
+      targetCtx.moveTo(w * 0.485, h * 0.41);
+      targetCtx.lineTo(w * 0.495, h * 0.525);
+      targetCtx.stroke();
+
+      targetCtx.fillStyle = "rgba(18,18,18,0.65)";
+      targetCtx.beginPath();
+      targetCtx.ellipse(w * 0.472, h * 0.542, w * 0.015, h * 0.008, 0.2, 0, Math.PI * 2);
+      targetCtx.ellipse(w * 0.526, h * 0.542, w * 0.015, h * 0.008, -0.2, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      targetCtx.fillStyle = "#525252";
+      targetCtx.beginPath();
+      targetCtx.moveTo(w * 0.42, h * 0.60);
+      targetCtx.quadraticCurveTo(w * 0.50, h * 0.66, w * 0.58, h * 0.595);
+      targetCtx.quadraticCurveTo(w * 0.50, h * 0.618, w * 0.42, h * 0.60);
+      targetCtx.fill();
+
+      targetCtx.strokeStyle = "#181818";
+      targetCtx.lineWidth = w * 0.008;
+      targetCtx.beginPath();
+      targetCtx.moveTo(w * 0.42, h * 0.60);
+      targetCtx.quadraticCurveTo(w * 0.50, h * 0.635, w * 0.58, h * 0.595);
+      targetCtx.stroke();
+
+      targetCtx.fillStyle = "rgba(255,255,255,0.62)";
+      targetCtx.beginPath();
+      targetCtx.ellipse(w * 0.495, h * 0.628, w * 0.036, h * 0.009, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      const chinHi = targetCtx.createRadialGradient(w * 0.49, h * 0.68, 2, w * 0.49, h * 0.68, w * 0.06);
+      chinHi.addColorStop(0, "rgba(255,255,255,0.48)");
+      chinHi.addColorStop(1, "rgba(255,255,255,0)");
+      targetCtx.fillStyle = chinHi;
+      targetCtx.beginPath();
+      targetCtx.arc(w * 0.49, h * 0.68, w * 0.06, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      targetCtx.restore();
+    }
+
+    // =========================================================================
+    // 5. SUSUN KATA KE TEKSTUR OFF-SCREEN
+    // =========================================================================
+    function buildTextGrid() {
+      const mctx = textMaskCanvas.getContext("2d");
+      const cctx = colorTextCanvas.getContext("2d");
+
+      mctx.clearRect(0, 0, WORLD_W, WORLD_H);
+      cctx.clearRect(0, 0, WORLD_W, WORLD_H);
+
+      mctx.font = FONT_STR;
+      cctx.font = FONT_STR;
+      mctx.textAlign = "left";
+      cctx.textAlign = "left";
+      mctx.textBaseline = "middle";
+      cctx.textBaseline = "middle";
+
+      const widthCache = new Map();
+      const measure = (str) => {
+        if (!widthCache.has(str)) {
+          widthCache.set(str, Math.ceil(mctx.measureText(str).width));
+        }
+        return widthCache.get(str);
+      };
+
+      const totalRows = Math.floor(WORLD_H / LINE_H);
+      const centerRow = Math.floor(totalRows / 2);
+      heroWordWidth = measure(HERO_TEXT);
+
+      rowWords = [];
+      totalWords = 0;
+      let langIdx = 0;
+
+      const pickItem = (seedOffset) => {
+        langIdx = (langIdx + 1 + (seedOffset % 3)) % LANGUAGES.length;
+        return LANGUAGES[langIdx];
+      };
+
+      const drawWord = (x, y, item, color, isHero) => {
+        const w = measure(item.text);
+        mctx.globalAlpha = isHero ? 1 : (0.84 + Math.random() * 0.16);
+        mctx.fillStyle = "#ffffff";
+        mctx.fillText(item.text, x, y);
+
+        cctx.globalAlpha = isHero ? 1 : (0.9 + Math.random() * 0.1);
+        cctx.fillStyle = isHero ? "#fff4d6" : color;
+        cctx.fillText(item.text, x, y);
+
+        totalWords++;
+        return {
+          x, y, w,
+          lang: item.lang,
+          text: item.text,
+          color: isHero ? "#fff4d6" : color,
+          isHero,
+          lum: 0.72,
+          _rf: 0, _dx: 0, _dy: 0, _sc: 0, _gl: 0,
+          _cr: 255, _cg: 255, _cb: 255, _cw: 0
+        };
+      };
+
+      for (let r = 0; r < totalRows; r++) {
+        const y = r * LINE_H + LINE_H / 2;
+        const rowList = [];
+
+        if (r === centerRow) {
+          const heroItem = { lang: "English", text: HERO_TEXT };
+          const heroX = (WORLD_W - heroWordWidth) / 2;
+          const heroEntry = drawWord(heroX, y, heroItem, "#fff4d6", true);
+
+          let lx = heroX - WORD_GAP;
+          const leftItems = [];
+          while (lx > -10) {
+            const it = pickItem(r + 7);
+            const w = measure(it.text);
+            lx -= w;
+            const col = PALETTE[(r * 13 + langIdx * 5) % PALETTE.length];
+            leftItems.push(drawWord(lx, y, it, col, false));
+            lx -= WORD_GAP;
+          }
+          leftItems.reverse();
+
+          let rx = heroX + heroWordWidth + WORD_GAP;
+          const rightItems = [];
+          while (rx < WORLD_W + 10) {
+            const it = pickItem(r + 11);
+            const col = PALETTE[(r * 17 + langIdx * 7) % PALETTE.length];
+            rightItems.push(drawWord(rx, y, it, col, false));
+            rx += measure(it.text) + WORD_GAP;
+          }
+
+          rowWords.push([...leftItems, heroEntry, ...rightItems]);
+        } else {
+          let x = -(Math.random() * 24);
+          while (x < WORLD_W + 10) {
+            const it = pickItem(r + Math.floor(x));
+            const col = PALETTE[(r * 11 + langIdx * 3 + Math.floor(Math.random() * 5)) % PALETTE.length];
+            rowList.push(drawWord(x, y, it, col, false));
+            x += measure(it.text) + WORD_GAP;
+          }
+          rowWords.push(rowList);
+        }
+      }
+
+      mctx.globalAlpha = 1;
+      cctx.globalAlpha = 1;
+      elWordCount.textContent = totalWords.toLocaleString("id-ID");
+      compositePortrait();
+      updateCameraBounds();
+    }
+
+    // =========================================================================
+    // 6. KOMPOSIT FOTO (+ ROTASI 90°) & SAMPLING KECERAHAN TIAP KATA
+    // =========================================================================
+    function compositePortrait() {
+      const pctx = photoGrayCanvas.getContext("2d");
+      pctx.save();
+      pctx.fillStyle = "#000000";
+      pctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      const useFilter = ("filter" in pctx);
+      if (useFilter) {
+        pctx.filter = `grayscale(100%) brightness(${brightness}%) contrast(${contrast}%)`;
+      }
+
+      if (sourceImage) {
+        const iw = sourceImage.naturalWidth || sourceImage.width;
+        const ih = sourceImage.naturalHeight || sourceImage.height;
+        const rot = ((PHOTO_ROTATION % 360) + 360) % 360;
+        const isQuarter = (rot === 90 || rot === 270);
+        const effW = isQuarter ? ih : iw;
+        const effH = isQuarter ? iw : ih;
+        const scale = Math.max(WORLD_W / effW, WORLD_H / effH);
+        const drawW = iw * scale;
+        const drawH = ih * scale;
+
+        pctx.translate(WORLD_W / 2, WORLD_H / 2);
+        pctx.rotate((rot * Math.PI) / 180);
+        pctx.drawImage(sourceImage, -drawW / 2, -drawH / 2, drawW, drawH);
+      } else {
+        drawDefaultPortrait(pctx, WORLD_W, WORLD_H);
+      }
+
+      if (useFilter) pctx.filter = "none";
+      pctx.restore();
+
+      const lctx = photoLiftedCanvas.getContext("2d");
+      lctx.clearRect(0, 0, WORLD_W, WORLD_H);
+      lctx.drawImage(photoGrayCanvas, 0, 0);
+      lctx.fillStyle = "rgba(255, 255, 255, 0.34)";
+      lctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      // Layer Monokrom
+      const ltctx = litTextCanvas.getContext("2d");
+      ltctx.globalCompositeOperation = "source-over";
+      ltctx.clearRect(0, 0, WORLD_W, WORLD_H);
+      ltctx.drawImage(photoGrayCanvas, 0, 0);
+      ltctx.globalCompositeOperation = "destination-in";
+      ltctx.drawImage(textMaskCanvas, 0, 0);
+      ltctx.globalCompositeOperation = "source-over";
+
+      const bwctx = bwMosaicCanvas.getContext("2d");
+      bwctx.globalCompositeOperation = "source-over";
+      bwctx.fillStyle = "#000000";
+      bwctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      bwctx.drawImage(litTextCanvas, 0, 0);
+      bwctx.globalCompositeOperation = "lighter";
+      bwctx.globalAlpha = 0.25;
+      bwctx.drawImage(litTextCanvas, 0, 0);
+      bwctx.globalAlpha = 1;
+      bwctx.globalCompositeOperation = "source-over";
+
+      // Layer Full Color
+      const colctx = colorMosaicCanvas.getContext("2d");
+      colctx.globalCompositeOperation = "source-over";
+      colctx.fillStyle = "#000000";
+      colctx.fillRect(0, 0, WORLD_W, WORLD_H);
+      colctx.drawImage(colorTextCanvas, 0, 0);
+      colctx.globalCompositeOperation = "multiply";
+      colctx.drawImage(photoLiftedCanvas, 0, 0);
+      colctx.globalCompositeOperation = "lighter";
+      colctx.globalAlpha = 0.22;
+      colctx.drawImage(litTextCanvas, 0, 0);
+      colctx.globalAlpha = 1;
+      colctx.globalCompositeOperation = "source-over";
+
+      // Sample tingkat kecerahan foto per kata untuk animasi riak yang akurat
+      sampleWordLuminance();
+    }
+
+    function sampleWordLuminance() {
+      const sctx = sampleCanvas.getContext("2d", { willReadFrequently: true });
+      sctx.clearRect(0, 0, 160, 160);
+      sctx.drawImage(photoGrayCanvas, 0, 0, 160, 160);
+      try {
+        const data = sctx.getImageData(0, 0, 160, 160).data;
+        hasLumData = true;
+        for (let r = 0; r < rowWords.length; r++) {
+          const row = rowWords[r];
+          for (let i = 0; i < row.length; i++) {
+            const it = row[i];
+            const sy = clamp(Math.floor((it.y / WORLD_H) * 160), 0, 159);
+            const sx1 = clamp(Math.floor(((it.x + it.w * 0.2) / WORLD_W) * 160), 0, 159);
+            const sx2 = clamp(Math.floor(((it.x + it.w * 0.5) / WORLD_W) * 160), 0, 159);
+            const sx3 = clamp(Math.floor(((it.x + it.w * 0.8) / WORLD_W) * 160), 0, 159);
+            const v1 = data[(sy * 160 + sx1) * 4];
+            const v2 = data[(sy * 160 + sx2) * 4];
+            const v3 = data[(sy * 160 + sx3) * 4];
+            it.lum = (v1 * 0.25 + v2 * 0.5 + v3 * 0.25) / 255;
+          }
+        }
+      } catch (err) {
+        hasLumData = false;
+      }
+    }
+
+    function findWordAt(wx, wy) {
+      if (!rowWords.length) return LANGUAGES[0];
+      const rIdx = Math.max(0, Math.min(rowWords.length - 1, Math.floor(wy / LINE_H)));
+      const row = rowWords[rIdx];
+      let nearest = row[0] || LANGUAGES[0];
+      let bestDist = Infinity;
+      for (let i = 0; i < row.length; i++) {
+        const it = row[i];
+        if (wx >= it.x - 3 && wx <= it.x + it.w + 3) return it;
+        const cx = it.x + it.w * 0.5;
+        const d = Math.abs(wx - cx);
+        if (d < bestDist) {
+          bestDist = d;
+          nearest = it;
+        }
+      }
+      return nearest;
+    }
+
+    // =========================================================================
+    // 7. RESIZE, EASING, & CLAMP KAMERA
+    // =========================================================================
+    function updateCameraBounds() {
+      fitZoom = Math.min(viewW / WORLD_W, (viewH * 0.78) / WORLD_H);
+      const targetHeroZoom = (viewW * 0.62) / Math.max(heroWordWidth, 34);
+      maxZoom = Math.max(fitZoom * 8, Math.min(targetHeroZoom, 24));
+    }
+
+    function resize() {
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(viewW * dpr);
+      canvas.height = Math.floor(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      updateCameraBounds();
+    }
+    window.addEventListener("resize", resize);
+
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const easeOutQuad = (t) => 1 - (1 - t) * (1 - t);
+    const expLerp = (a, b, t) => Math.exp(lerp(Math.log(a), Math.log(b), t));
+
+    function clampCamera(camX, camY, zoom) {
+      const halfW = (viewW / 2) / zoom;
+      const halfH = (viewH / 2) / zoom;
+      const x = halfW >= WORLD_W / 2 ? WORLD_W / 2 : clamp(camX, halfW, WORLD_W - halfW);
+      const y = halfH >= WORLD_H / 2 ? WORLD_H / 2 : clamp(camY, halfH, WORLD_H - halfH);
+      return { x, y };
+    }
+
+    // =========================================================================
+    // 8. TIMELINE KAMERA (Zoom Out -> Zoom In Perlahan + Pan Kiri & Kanan)
+    // =========================================================================
+    let lastCamX = WORLD_W / 2, lastCamY = WORLD_H / 2, lastZoom = 18;
+
+    function getTimelineState(t) {
+      const detailZoom = fitZoom * panDetailZoom;
+      let zoom = fitZoom;
+      let camX = WORLD_W * 0.5;
+      let camY = WORLD_H * 0.5;
+      let colorFade = 0;
+      let spotAlpha = 0;
+      let spotX = WORLD_W * 0.42;
+      let spotY = WORLD_H * 0.42;
+      let accent = TOUR_ACCENTS[0];
+      let phaseName = "PORTRAIT";
+      let caption = "";
+      let activeStageIdx = 2;
+
+      if (t < 1.2) {
+        // 0 - 1.2s: Close-up "I love you"
+        zoom = maxZoom;
+        colorFade = 1;
+        phaseName = "WORD";
+        caption = `POV: aku menulis "${HERO_TEXT}" ${totalWords.toLocaleString("id-ID")} kali...`;
+        activeStageIdx = 0;
+      } else if (t < 5.2) {
+        // 1.2 - 5.2s: Zoom out mulus memperlihatkan seluruh wajah
+        const p = easeInOutCubic((t - 1.2) / 4.0);
+        zoom = expLerp(maxZoom, fitZoom, p);
+        colorFade = clamp(1 - Math.pow(p, 0.72) * 1.15, 0, 1);
+        phaseName = "ZOOM OUT";
+        caption = p < 0.5 ? "dari berbagai bahasa di dunia..." : "hingga membentuk wajahmu";
+        activeStageIdx = 1;
+      } else if (t < 6.8) {
+        // 5.2 - 6.8s: Tahan seluruh wajah utuh
+        zoom = fitZoom;
+        colorFade = 0;
+        phaseName = "PORTRAIT";
+        caption = "sentuh kata di wajah untuk membuat riak";
+        activeStageIdx = 2;
+      } else if (t < 10.8) {
+        // 6.8 - 10.8s: Zoom in perlahan sambil geser ke KIRI (detail mata/pipi kiri)
+        const p = easeInOutCubic((t - 6.8) / 4.0);
+        zoom = expLerp(fitZoom, detailZoom, p);
+        camX = lerp(WORLD_W * 0.5, WORLD_W * 0.30, p);
+        camY = lerp(WORLD_H * 0.5, WORLD_H * 0.42, p);
+        spotAlpha = clamp((t - 6.8) / 0.65, 0, 1) * 0.92;
+        spotX = lerp(WORLD_W * 0.46, WORLD_W * 0.37, p);
+        spotY = lerp(WORLD_H * 0.46, WORLD_H * 0.41, p) + Math.sin(p * Math.PI * 2) * 28;
+        accent = TOUR_ACCENTS[0];
+        phaseName = "PAN KIRI";
+        caption = "zoom in perlahan ke sisi kiri wajah...";
+        activeStageIdx = 3;
+      } else if (t < 15.2) {
+        // 10.8 - 15.2s: Geser mulus dari KIRI ke KANAN memperlihatkan detail wajah
+        const p = easeInOutCubic((t - 10.8) / 4.4);
+        zoom = detailZoom * (1 + 0.08 * Math.sin(p * Math.PI));
+        camX = lerp(WORLD_W * 0.30, WORLD_W * 0.70, p);
+        camY = lerp(WORLD_H * 0.42, WORLD_H * 0.46, p);
+        spotAlpha = 0.94;
+        spotX = lerp(WORLD_W * 0.37, WORLD_W * 0.62, p);
+        spotY = lerp(WORLD_H * 0.41, WORLD_H * 0.45, p) + Math.sin(p * Math.PI * 2) * 26;
+        accent = p < 0.5 ? TOUR_ACCENTS[1] : TOUR_ACCENTS[3];
+        phaseName = "PAN KANAN";
+        caption = "melintasi setiap detail bahasa di wajahmu...";
+        activeStageIdx = 4;
+      } else if (t < 18.6) {
+        // 15.2 - 18.6s: Geser perlahan ke tengah bawah (bibir/senyum) & sedikit zoom out
+        const p = easeInOutCubic((t - 15.2) / 3.4);
+        zoom = expLerp(detailZoom, fitZoom * Math.max(1.35, panDetailZoom * 0.72), p);
+        camX = lerp(WORLD_W * 0.70, WORLD_W * 0.50, p);
+        camY = lerp(WORLD_H * 0.46, WORLD_H * 0.56, p);
+        spotAlpha = clamp(1 - Math.max(0, p - 0.72) / 0.28, 0, 1) * 0.9;
+        spotX = lerp(WORLD_W * 0.62, WORLD_W * 0.50, p);
+        spotY = lerp(WORLD_H * 0.45, WORLD_H * 0.60, p);
+        accent = TOUR_ACCENTS[2];
+        phaseName = "DETAIL";
+        caption = "sentuh atau geser layar kapan saja untuk riak";
+        activeStageIdx = 5;
+      } else if (t < 20.6) {
+        // 18.6 - 20.6s: Tarik kembali ke potret utuh
+        const p = easeInOutCubic((t - 18.6) / 2.0);
+        zoom = expLerp(fitZoom * Math.max(1.35, panDetailZoom * 0.72), fitZoom, p);
+        camX = WORLD_W * 0.5;
+        camY = lerp(WORLD_H * 0.56, WORLD_H * 0.5, p);
+        phaseName = "PORTRAIT";
+        caption = `setiap cahaya adalah "${HERO_TEXT}"`;
+        activeStageIdx = 2;
+      } else if (t < 25.4) {
+        // 20.6 - 25.4s: Zoom in kembali ke kata "I love you" di tengah
+        const p = easeInOutCubic((t - 20.6) / 4.8);
+        zoom = expLerp(fitZoom, maxZoom, p);
+        colorFade = clamp((p - 0.18) / 0.7, 0, 1);
+        phaseName = "ZOOM IN";
+        caption = `kembali ke "${HERO_TEXT}"`;
+        activeStageIdx = 6;
+      } else {
+        zoom = maxZoom;
+        colorFade = 1;
+        phaseName = "LOOP";
+        caption = `kembali ke "${HERO_TEXT}"`;
+        activeStageIdx = 6;
+      }
+
+      if (fullColorMode) {
+        colorFade = Math.max(colorFade, 0.85);
+      }
+
+      const clamped = clampCamera(camX, camY, zoom);
+      return {
+        zoom,
+        camX: clamped.x,
+        camY: clamped.y,
+        colorFade,
+        spotAlpha,
+        spotX,
+        spotY,
+        spotGlow: accent.glow,
+        accentRgb: accent.rgb,
+        phaseName,
+        caption,
+        activeStageIdx
+      };
+    }
+
+    // =========================================================================
+    // 9. RENDER VEKTOR CLOSE-UP, SPOTLIGHT, & RIAK AIR KATA
+    // =========================================================================
+    function drawVectorCloseUp(camX, camY, zoom, alpha) {
+      if (alpha <= 0.01) return;
+      ctx.save();
+      ctx.font = FONT_STR;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+
+      const halfW = (viewW / 2) / zoom + 100;
+      const halfH = (viewH / 2) / zoom + 36;
+      const minRow = Math.max(0, Math.floor((camY - halfH) / LINE_H));
+      const maxRow = Math.min(rowWords.length - 1, Math.ceil((camY + halfH) / LINE_H));
+
+      for (let r = minRow; r <= maxRow; r++) {
+        const row = rowWords[r];
+        for (let i = 0; i < row.length; i++) {
+          const it = row[i];
+          if (it.x + it.w < camX - halfW || it.x > camX + halfW) continue;
+          if (it.isHero) {
+            ctx.globalAlpha = alpha;
+            ctx.shadowColor = "#ffd27f";
+            ctx.shadowBlur = 16;
+            ctx.fillStyle = "#fff6db";
+            ctx.fillText(it.text, it.x, it.y);
+            ctx.shadowBlur = 0;
+          } else {
+            ctx.globalAlpha = alpha * 0.92;
+            ctx.fillStyle = it.color;
+            ctx.fillText(it.text, it.x, it.y);
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawSpotlightGlow(wx, wy, alpha, glowColor, zoomRatio) {
+      if (alpha <= 0.01) return;
+      const R = 160;
+      const sctx = spotCanvas.getContext("2d");
+      const S = spotCanvas.width;
+
+      sctx.globalCompositeOperation = "source-over";
+      sctx.clearRect(0, 0, S, S);
+      sctx.drawImage(colorMosaicCanvas, wx - R, wy - R, R * 2, R * 2, 0, 0, S, S);
+
+      sctx.globalCompositeOperation = "destination-in";
+      const mask = sctx.createRadialGradient(S / 2, S / 2, S * 0.08, S / 2, S / 2, S / 2);
+      mask.addColorStop(0, "rgba(255,255,255,1)");
+      mask.addColorStop(0.55, "rgba(255,255,255,0.78)");
+      mask.addColorStop(1, "rgba(255,255,255,0)");
+      sctx.fillStyle = mask;
+      sctx.fillRect(0, 0, S, S);
+
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.88;
+      ctx.drawImage(spotCanvas, wx - R, wy - R, R * 2, R * 2);
+
+      ctx.globalCompositeOperation = "lighter";
+      const aura = ctx.createRadialGradient(wx, wy, R * 0.05, wx, wy, R * 1.15);
+      aura.addColorStop(0, "rgba(255, 250, 240, 0.28)");
+      aura.addColorStop(0.32, glowColor);
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(wx, wy, R * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.restore();
+    }
+
+    function drawCursorArrow(wx, wy, zoomRatio, alpha) {
+      if (alpha <= 0.05) return;
+      const sc = clamp(1 / Math.max(zoomRatio * 0.85, 0.8), 0.36, 1.05);
+      ctx.save();
+      ctx.translate(wx, wy);
+      ctx.scale(sc, sc);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "rgba(0,0,0,0.45)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(22, 11);
+      ctx.lineTo(12, 15);
+      ctx.lineTo(16, 26);
+      ctx.lineTo(11, 28);
+      ctx.lineTo(7, 17);
+      ctx.lineTo(0, 23);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Engine Riak Air Per-Kata (geser, membesar, berkilau & cincin gelombang)
+    function applyAndDrawWordRipples(spotX, spotY, spotAlpha, spotRgb, now) {
+      if (rippleStrength <= 0.02 && spotAlpha <= 0.02) return;
+
+      frameCounter++;
+      const rippledWords = [];
+      const addForce = (it, dx, dy, sc, gl, rgb) => {
+        if (it._rf !== frameCounter) {
+          it._rf = frameCounter;
+          it._dx = 0; it._dy = 0; it._sc = 0; it._gl = 0;
+          it._cr = 0; it._cg = 0; it._cb = 0; it._cw = 0;
+          rippledWords.push(it);
+        }
+        it._dx += dx;
+        it._dy += dy;
+        it._sc += sc;
+        it._gl += gl;
+        if (gl > 0.01) {
+          it._cr += rgb[0] * gl;
+          it._cg += rgb[1] * gl;
+          it._cb += rgb[2] * gl;
+          it._cw += gl;
+        }
+      };
+
+      // 1) Efek bantalan & riak halus tepat di bawah kursor spotlight
+      if (spotAlpha > 0.05) {
+        const hoverR = 96;
+        const r0 = Math.max(0, Math.floor((spotY - hoverR) / LINE_H));
+        const r1 = Math.min(rowWords.length - 1, Math.ceil((spotY + hoverR) / LINE_H));
+        for (let r = r0; r <= r1; r++) {
+          const row = rowWords[r];
+          for (let i = 0; i < row.length; i++) {
+            const it = row[i];
+            if (it.x > spotX + hoverR || it.x + it.w < spotX - hoverR) continue;
+            const cx = it.x + it.w * 0.5;
+            const cy = it.y;
+            const vx = cx - spotX;
+            const vy = cy - spotY;
+            const d = Math.hypot(vx, vy);
+            if (d >= hoverR) continue;
+            const t = 1 - d / hoverR;
+            const ease = t * t;
+            const wob = Math.sin(d * 0.14 - now * 0.0085) * 0.5 + 0.5;
+            const k = ease * spotAlpha * rippleStrength;
+            const inv = d > 0.5 ? 1 / d : 0;
+            addForce(
+              it,
+              vx * inv * k * (4.2 + wob * 2.5),
+              vy * inv * k * (3.2 + wob * 1.8) - wob * k * 1.4,
+              k * (0.20 + wob * 0.12),
+              ease * spotAlpha * (0.55 + wob * 0.4),
+              spotRgb
+            );
+          }
+        }
+      }
+
+      // 2) Efek gelombang lingkaran air (expanding ripple rings)
+      for (let k = ripples.length - 1; k >= 0; k--) {
+        const rp = ripples[k];
+        const ageSec = (now - rp.birth) / 1000;
+        const rad = ageSec * rp.speed;
+        if (rad >= rp.maxR) {
+          ripples.splice(k, 1);
+          continue;
+        }
+        const progress = rad / rp.maxR;
+        const fade = (1 - progress) * (1 - progress);
+        const sigma = 24;
+        const band = 56;
+        const outerR = rad + band;
+        const innerR = Math.max(0, rad - band);
+
+        const r0 = Math.max(0, Math.floor((rp.y - outerR) / LINE_H));
+        const r1 = Math.min(rowWords.length - 1, Math.ceil((rp.y + outerR) / LINE_H));
+
+        for (let r = r0; r <= r1; r++) {
+          const row = rowWords[r];
+          for (let i = 0; i < row.length; i++) {
+            const it = row[i];
+            if (it.x > rp.x + outerR || it.x + it.w < rp.x - outerR) continue;
+            const cx = it.x + it.w * 0.5;
+            const vx = cx - rp.x;
+            const vy = it.y - rp.y;
+            const d = Math.hypot(vx, vy);
+            if (d > outerR || d < innerR) continue;
+            const delta = d - rad;
+            const env = Math.exp(-(delta * delta) / (2 * sigma * sigma));
+            if (env < 0.06) continue;
+            const wave = Math.cos(delta * 0.1) * env * fade * rp.strength;
+            const inv = d > 0.5 ? 1 / d : 0;
+            addForce(
+              it,
+              vx * inv * wave * 8.2,
+              vy * inv * wave * 5.8 - env * fade * rp.strength * 2.4,
+              env * fade * rp.strength * 0.34,
+              env * fade * rp.strength * 0.95,
+              rp.rgb
+            );
+          }
+        }
+      }
+
+      // Highlight tambahan pada kata tepat di bawah kursor
+      if (spotAlpha > 0.15) {
+        const hovered = findWordAt(spotX, spotY);
+        if (hovered && hovered.w) {
+          addForce(hovered, 0, -1.2, 0.24 * spotAlpha, 0.85 * spotAlpha, spotRgb);
+        }
+      }
+
+      if (rippledWords.length) {
+        ctx.save();
+        // Pass 1: sembunyikan posisi asli kata yang sedang bergerak (anti dobel/bayangan)
+        if (hasLumData) {
+          for (let i = 0; i < rippledWords.length; i++) {
+            const it = rippledWords[i];
+            const move = Math.abs(it._dx) + Math.abs(it._dy) + it._sc * 12;
+            if (move < 0.35) continue;
+            ctx.fillStyle = `rgba(3, 3, 5, ${clamp(move * 0.18, 0, 0.9)})`;
+            ctx.fillRect(it.x - 1, it.y - LINE_H * 0.48, it.w + 2, LINE_H * 0.96);
+          }
+        }
+
+        // Pass 2: gambar kata yang sudah tergeser + membesar + berkilau warna riak
+        ctx.font = FONT_STR;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        for (let i = 0; i < rippledWords.length; i++) {
+          const it = rippledWords[i];
+          const dx = clamp(it._dx, -18, 18);
+          const dy = clamp(it._dy, -14, 14);
+          const sc = 1 + clamp(it._sc, 0, 0.52);
+          const gl = clamp(it._gl, 0, 1);
+
+          const baseLum = hasLumData ? Math.max(it.lum, 0.34 * gl) : Math.max(0.55, 0.85 * gl);
+          const b = Math.round(clamp(baseLum * 255, 22, 255));
+          const tintT = clamp(gl * 0.78, 0, 0.82);
+          const rr = it._cw > 0 ? it._cr / it._cw : spotRgb[0];
+          const gg = it._cw > 0 ? it._cg / it._cw : spotRgb[1];
+          const bb = it._cw > 0 ? it._cb / it._cw : spotRgb[2];
+
+          const cr = Math.round(b * (1 - tintT) + rr * tintT);
+          const cg = Math.round(b * (1 - tintT) + gg * tintT);
+          const cb = Math.round(b * (1 - tintT) + bb * tintT);
+
+          ctx.save();
+          ctx.translate(it.x + it.w * 0.5 + dx, it.y + dy);
+          ctx.scale(sc, sc);
+          ctx.fillStyle = `rgb(${cr},${cg},${cb})`;
+          ctx.fillText(it.text, -it.w * 0.5, 0);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // Pass 3: gambar cincin riak air transparan yang melebar
+      if (ripples.length) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (let k = 0; k < ripples.length; k++) {
+          const rp = ripples[k];
+          const rad = ((now - rp.birth) / 1000) * rp.speed;
+          if (rad <= 1 || rad >= rp.maxR) continue;
+          const progress = rad / rp.maxR;
+          const alpha = (1 - progress) * (1 - progress) * 0.36 * Math.min(rp.strength, 1.3);
+          ctx.strokeStyle = `rgba(${rp.rgb[0]}, ${rp.rgb[1]}, ${rp.rgb[2]}, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = Math.max(1.2, 4.2 * (1 - progress));
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rad, 0, Math.PI * 2);
+          ctx.stroke();
+
+          if (rad > 22) {
+            ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.42).toFixed(3)})`;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(rp.x, rp.y, rad - 16, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawAmbientParticles(dt) {
+      ctx.save();
+      ctx.textBaseline = "middle";
+      for (let i = 0; i < floaters.length; i++) {
+        const f = floaters[i];
+        f.x = (f.x + f.vx * dt + 1) % 1;
+        f.y = (f.y + f.vy * dt + 1) % 1;
+        const dx = f.x - 0.5, dy = f.y - 0.5;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 0.28) continue;
+        ctx.font = `500 ${f.size}px system-ui, sans-serif`;
+        ctx.fillStyle = `rgba(255,255,255,${f.alpha * clamp((dist - 0.25) * 2.2, 0, 1)})`;
+        ctx.fillText(f.text, f.x * viewW, f.y * viewH);
+      }
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 10. LOOP RENDER UTAMA
+    // =========================================================================
+    function render(now) {
+      const dt = Math.min((now - lastTs) / 1000, 0.05);
+      lastTs = now;
+
+      if (!paused) {
+        elapsed = (elapsed + dt) % LOOP_DUR;
+      }
+
+      const st = getTimelineState(elapsed);
+      const useManual = now < manualSpotActiveUntil;
+
+      let activeSpotAlpha = st.spotAlpha;
+      let targetSpotX = st.spotX;
+      let targetSpotY = st.spotY;
+      let spotGlow = st.spotGlow;
+      let spotRgb = st.accentRgb;
+
+      if (useManual) {
+        activeSpotAlpha = Math.max(activeSpotAlpha, 0.96);
+        targetSpotX = clamp(manualSpot.x, 40, WORLD_W - 40);
+        targetSpotY = clamp(manualSpot.y, 40, WORLD_H - 40);
+        spotGlow = "rgba(255, 92, 162, 0.45)";
+        spotRgb = [255, 107, 158];
+      }
+
+      const smoothRate = useManual ? 18 : 6.0;
+      spotSmooth.x = lerp(spotSmooth.x, targetSpotX, clamp(dt * smoothRate, 0, 1));
+      spotSmooth.y = lerp(spotSmooth.y, targetSpotY, clamp(dt * smoothRate, 0, 1));
+
+      // Pancarkan riak halus otomatis saat spotlight berjalan di wajah
+      const canShowSpot = st.zoom < fitZoom * 4.6;
+      if (!paused && !useManual && canShowSpot && activeSpotAlpha > 0.35) {
+        if (now - lastAutoRippleAt > 780) {
+          lastAutoRippleAt = now;
+          spawnRipple(spotSmooth.x, spotSmooth.y, now, {
+            maxR: 220,
+            speed: 165,
+            strength: 0.72,
+            rgb: spotRgb
+          });
+        }
+      }
+
+      lastCamX = st.camX;
+      lastCamY = st.camY;
+      lastZoom = st.zoom;
+
+      // 1) Bersihkan layar
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      // 2) Partikel kata lembut di tepi saat zoomed-out
+      if (st.colorFade < 0.65 && st.zoom < fitZoom * 1.5) {
+        drawAmbientParticles(dt);
+      }
+
+      // 3) Transformasi Kamera Dunia
+      ctx.save();
+      ctx.translate(viewW / 2, viewH / 2);
+      ctx.scale(st.zoom, st.zoom);
+      ctx.translate(-st.camX, -st.camY);
+
+      if (fullColorMode) {
+        ctx.drawImage(colorMosaicCanvas, 0, 0);
+      } else {
+        ctx.globalAlpha = clamp(1 - st.colorFade * 0.92, 0, 1);
+        ctx.drawImage(bwMosaicCanvas, 0, 0);
+        ctx.globalAlpha = 1;
+      }
+
+      // Layer vektor tajam saat kamera dekat ke "I love you"
+      if (st.zoom >= fitZoom * 1.9 && st.colorFade > 0.01) {
+        drawVectorCloseUp(st.camX, st.camY, st.zoom, st.colorFade);
+      } else if (st.colorFade > 0.01 && !fullColorMode) {
+        ctx.globalAlpha = st.colorFade;
+        ctx.drawImage(colorMosaicCanvas, 0, 0);
+        ctx.globalAlpha = 1;
+      }
+
+      const zoomRatio = st.zoom / fitZoom;
+
+      // Layer aura spotlight warna (di belakang kata yang beriak)
+      if (canShowSpot && activeSpotAlpha > 0.01) {
+        drawSpotlightGlow(spotSmooth.x, spotSmooth.y, activeSpotAlpha, spotGlow, zoomRatio);
+      }
+
+      // Layer riak kata (aktif saat kursor menyentuh maupun dari sentuhan jari!)
+      if (canShowSpot && (activeSpotAlpha > 0.02 || ripples.length > 0)) {
+        applyAndDrawWordRipples(spotSmooth.x, spotSmooth.y, activeSpotAlpha, spotRgb, now);
+      }
+
+      // Panah kursor di atas riak
+      if (canShowSpot && activeSpotAlpha > 0.08) {
+        drawCursorArrow(spotSmooth.x, spotSmooth.y, zoomRatio, activeSpotAlpha);
+      }
+
+      ctx.restore();
+
+      // Vignette sinematik
+      const vig = ctx.createRadialGradient(
+        viewW / 2, viewH / 2, Math.min(viewW, viewH) * 0.3,
+        viewW / 2, viewH / 2, Math.max(viewW, viewH) * 0.72
+      );
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(0,0,0,0.52)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      // 4) Update Tooltip Badge Bahasa
+      if (activeSpotAlpha > 0.15 && canShowSpot) {
+        const hit = findWordAt(spotSmooth.x, spotSmooth.y);
+        badgeLang.textContent = hit.lang;
+        badgeText.textContent = hit.text;
+
+        const sx = (spotSmooth.x - st.camX) * st.zoom + viewW / 2;
+        const sy = (spotSmooth.y - st.camY) * st.zoom + viewH / 2;
+        const bw = langBadge.offsetWidth || 160;
+        const bh = langBadge.offsetHeight || 28;
+        let bx = sx + 22;
+        if (bx + bw > viewW - 12) bx = sx - bw - 16;
+        bx = clamp(bx, 12, Math.max(12, viewW - bw - 12));
+        const by = clamp(sy - bh - 12, 62, viewH - 118);
+
+        langBadge.style.transform = `translate3d(${Math.round(bx)}px, ${Math.round(by)}px, 0)`;
+        langBadge.style.opacity = String(activeSpotAlpha);
+      } else {
+        langBadge.style.opacity = "0";
+      }
+
+      // 5) Update HUD
+      elPhase.textContent = st.phaseName;
+      elZoom.textContent = zoomRatio.toFixed(1) + "x";
+      elCaption.textContent = st.caption;
+      elFill.style.width = ((elapsed / LOOP_DUR) * 100).toFixed(2) + "%";
+      stageBtns.forEach((b, i) => b.classList.toggle("active", i === st.activeStageIdx));
+
+      requestAnimationFrame(render);
+    }
+
+    // =========================================================================
+    // 11. INTERAKSI SENTUH, UPLOAD FOTO, ROTASI, & MUSIK LOKAL
+    // =========================================================================
+    function screenToWorld(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const sx = clientX - rect.left;
+      const sy = clientY - rect.top;
+      return {
+        x: (sx - viewW / 2) / lastZoom + lastCamX,
+        y: (sy - viewH / 2) / lastZoom + lastCamY
+      };
+    }
+
+    function tryStartMusicOnGesture() {
+      if (audioReady && !musicStartedOnce && bgMusic.paused) {
+        bgMusic.play().then(() => {
+          musicStartedOnce = true;
+          updateMusicButtons();
+        }).catch(() => {});
+      }
+    }
+
+    function updateMusicButtons() {
+      const playing = !bgMusic.paused;
+      musicBtn.textContent = playing ? "♫ On" : "♪ Musik";
+      musicBtn.classList.toggle("active", playing);
+      toggleAudioBtn.textContent = playing ? "Pause" : "Play";
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      const now = performance.now();
+      isPointerDown = true;
+      manualSpot = screenToWorld(e.clientX, e.clientY);
+      manualSpotActiveUntil = now + 2800;
+      spawnRipple(manualSpot.x, manualSpot.y, now, {
+        maxR: 280,
+        speed: 195,
+        strength: 1.05,
+        rgb: [255, 110, 165]
+      });
+      lastDragRippleAt = now;
+      tryStartMusicOnGesture();
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!isPointerDown && e.pointerType === "touch") return;
+      if (isPointerDown || e.pointerType === "mouse") {
+        const now = performance.now();
+        manualSpot = screenToWorld(e.clientX, e.clientY);
+        manualSpotActiveUntil = now + 2500;
+        if (now - lastDragRippleAt > 115) {
+          lastDragRippleAt = now;
+          spawnRipple(manualSpot.x, manualSpot.y, now, {
+            maxR: 210,
+            speed: 175,
+            strength: isPointerDown ? 0.78 : 0.55,
+            rgb: [255, 145, 190]
+          });
+        }
+      }
+    });
+
+    window.addEventListener("pointerup", () => { isPointerDown = false; });
+
+    menuBtn.addEventListener("click", () => panel.classList.toggle("open"));
+    closePanel.addEventListener("click", () => panel.classList.remove("open"));
+
+    stageBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        elapsed = parseFloat(btn.dataset.t) || 0;
+        manualSpotActiveUntil = 0;
+        tryStartMusicOnGesture();
+      });
+    });
+
+    // Foto Custom
+    function tryLoadDefaultCustomPhoto() {
+      const img = new Image();
+      img.onload = () => {
+        sourceImage = img;
+        compositePortrait();
+        setStatus("Foto " + CUSTOM_PHOTO + " berhasil dimuat!");
+      };
+      img.onerror = () => { sourceImage = null; };
+      img.src = CUSTOM_PHOTO;
+    }
+
+    photoInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          sourceImage = img;
+          compositePortrait();
+          setStatus("Foto custom terpasang!");
+        };
+        img.onerror = () => setStatus("Gagal membaca gambar.");
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    rotatePhotoBtn.addEventListener("click", () => {
+      PHOTO_ROTATION = (PHOTO_ROTATION + 90) % 360;
+      rotVal.textContent = PHOTO_ROTATION + "°";
+      compositePortrait();
+      setStatus(`Foto diputar ke ${PHOTO_ROTATION}°`);
+    });
+
+    resetPhotoBtn.addEventListener("click", () => {
+      sourceImage = null;
+      PHOTO_ROTATION = 0;
+      rotVal.textContent = "0°";
+      compositePortrait();
+      setStatus("Kembali ke wajah default.");
+    });
+
+    // Musik Lokal
+    bgMusic.volume = 0.75;
+    bgMusic.src = LOCAL_MUSIC;
+    bgMusic.addEventListener("canplay", () => { audioReady = true; });
+    bgMusic.addEventListener("play", updateMusicButtons);
+    bgMusic.addEventListener("pause", updateMusicButtons);
+
+    audioInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (currentAudioObjUrl) URL.revokeObjectURL(currentAudioObjUrl);
+      currentAudioObjUrl = URL.createObjectURL(file);
+      bgMusic.src = currentAudioObjUrl;
+      audioReady = true;
+      bgMusic.play().then(() => {
+        musicStartedOnce = true;
+        updateMusicButtons();
+        setStatus("Memutar: " + file.name);
+      }).catch(() => {
+        setStatus("Lagu dipilih. Tekan tombol Play.");
+      });
+    });
+
+    const toggleMusic = () => {
+      if (bgMusic.paused) {
+        bgMusic.play().then(() => {
+          musicStartedOnce = true;
+          updateMusicButtons();
+        }).catch(() => {
+          setStatus("Pilih lagu lokal dulu atau taruh musik.mp3.");
+        });
+      } else {
+        bgMusic.pause();
+      }
+    };
+    musicBtn.addEventListener("click", toggleMusic);
+    toggleAudioBtn.addEventListener("click", toggleMusic);
+
+    volRange.addEventListener("input", () => {
+      const v = Number(volRange.value);
+      bgMusic.volume = v / 100;
+      volVal.textContent = v + "%";
+    });
+
+    // Slider Zoom Detail & Kekuatan Riak
+    panZoomRange.addEventListener("input", () => {
+      panDetailZoom = Number(panZoomRange.value) / 10;
+      panZoomVal.textContent = panDetailZoom.toFixed(1) + "x";
+    });
+
+    rippleRange.addEventListener("input", () => {
+      const pct = Number(rippleRange.value);
+      rippleStrength = pct / 100;
+      rippleVal.textContent = pct + "%";
+    });
+
+    // Slider Kontras & Kecerahan
+    let rebuildTimer = null;
+    const scheduleComposite = () => {
+      clearTimeout(rebuildTimer);
+      rebuildTimer = setTimeout(() => compositePortrait(), 90);
+    };
+
+    contrastRange.addEventListener("input", () => {
+      contrast = Number(contrastRange.value);
+      contrastVal.textContent = contrast + "%";
+      scheduleComposite();
+    });
+
+    brightRange.addEventListener("input", () => {
+      brightness = Number(brightRange.value);
+      brightVal.textContent = brightness + "%";
+      scheduleComposite();
+    });
+
+    applyHeroBtn.addEventListener("click", () => {
+      const txt = heroInput.value.trim();
+      if (!txt) return;
+      HERO_TEXT = txt;
+      buildTextGrid();
+      elapsed = 0;
+      setStatus(`Kata tengah diubah ke "${HERO_TEXT}"`);
+    });
+
+    playPauseBtn.addEventListener("click", () => {
+      paused = !paused;
+      playPauseBtn.textContent = paused ? "▶ Lanjut" : "⏸ Jeda";
+    });
+
+    restartBtn.addEventListener("click", () => {
+      elapsed = 0;
+      paused = false;
+      playPauseBtn.textContent = "⏸ Jeda";
+      manualSpotActiveUntil = 0;
+      ripples.length = 0;
+    });
+
+    colorModeBtn.addEventListener("click", () => {
+      fullColorMode = !fullColorMode;
+      colorModeBtn.textContent = fullColorMode ? "Mode: Full Color" : "Mode: Hitam Putih";
+    });
+
+    // =========================================================================
+    // 12. JALANKAN
+    // =========================================================================
+    resize();
+    buildTextGrid();
+    tryLoadDefaultCustomPhoto();
+    requestAnimationFrame((ts) => {
+      lastTs = ts;
+      render(ts);
+    });
+  </script>
+</body>
+</html>
